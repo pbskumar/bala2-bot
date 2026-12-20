@@ -1,0 +1,33 @@
+# BALA2 Fire Self-balancing Robot
+
+BALA2 is a self-balancing robot with runs self-balancing loop out of the box. It uses an ESP32 as its brain and STM32 to interface with motors (builtin 2 motors  and 8 external servos). 
+
+I've look for a setup guide for this robot and the internet came back empty. So, doing my part to add some knowledge to the void. This document will cover the setup, configuration of the board and more.
+
+As I explore the robotics and phycisal world, I'll document my learnings related to the bot and the M5 Stack in general. 
+
+## Out of the box
+
+As you open the box, you'll be greeted with a chassis and a set of wheels. The chassis has a screen in built and a battery. The battery may arrive dead. You better charge it for an hour or two before you get started. Use the USB-C port for charging the bot. 
+
+If you are impatient like me, you can explore the bot with tethered to the charger. 
+
+To turn on the bot, click on the red button power button next to the USB-C port. Out of the box, the robot tries to self-balance and succeeds. The screen shows the tilt angle i.e the pitch. Apart from that, the buttons don't do much. The center button is used to recalibrate the IMU sensor. The documentation says: lay the bot flat on a surface and click Power + Center button to recalibrate. 
+
+> When the bot is lying flat with its wheels off the table/floor, the motors are shut off and do not run.
+
+## Setup
+
+1. Download Arduino IDE
+2. Add support for M5Stack
+  * In Arduino IDE, open Setting -> **Additional boards manager URLs**
+  * Add `https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json`
+  * Open **Boards Manager**: Search for `M5Stack` and install
+  * Choose Tools -> Board -> M5 Stack -> M5 Fire
+3. Install `M5Unified` library using Library Manager. This library manages the screen, buttons, IMU etc. https://github.com/m5stack/m5unified
+4. Plugin the board to your computer. You should see a new port detected. 
+
+
+## References
+* https://docs.m5stack.com/en/app/Bala2-Fire
+* https://docs.m5stack.com/en/core/Fire
