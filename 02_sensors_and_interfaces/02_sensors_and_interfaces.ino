@@ -26,11 +26,19 @@ const int SOUND_HIGH  = 196;
 const int W         = 320;
 const int HEADER_H  = 28;
 
-// For timer bar
+// Timer bar
 const int BAR_X = 7;
 const int BAR_Y = 33;
 const int BAR_W = 306;
 const int BAR_H = 6;
+
+// Table
+const int TABLE_X = 6, TABLE_Y = 56;
+const int ROWS    = 3;              // header row, gyro row, acc row
+const int ROW_H   = 36;
+const int COL0_W  = 84;             // "sensor" column
+const int COL_W   = 74;             // x, y, z columns
+const uint16_t AXIS_COLOR[3] = { TFT_RED, TFT_GREEN, TFT_CYAN };
 
 const char    *BASE_MESSAGE = "BALA2: Button & IMU";
 const uint16_t BASE_COLOR   = TFT_YELLOW;
@@ -49,6 +57,15 @@ void drawHeader(const char *text, uint16_t color) {
   M5.Display.drawString(text, 6, 6);
 }
 
+void drawFooter() {
+  M5.Display.setTextSize(1);
+  M5.Display.setTextDatum(middle_center);
+  M5.Display.setTextColor(TFT_PURPLE, TFT_BLACK);
+  M5.Display.drawString("A", W / 2 - 95, 230);
+  M5.Display.drawString("B", W / 2, 230);
+  M5.Display.drawString("C", W / 2 + 95, 230);
+}
+
 void showBattery() {
   int battery_level = M5.Power.getBatteryLevel();
   bool is_charging = M5.Power.isCharging();
@@ -64,8 +81,7 @@ void showBattery() {
   M5.Display.setTextDatum(top_right);
   M5.Display.setTextColor((battery_level >= 0 && battery_level <= 25) ? TFT_RED : TFT_WHITE, TFT_BLACK);
   M5.Display.drawString(buf, W - 4, 6);
-  
-  Serial.printf("battery: %d%%, charging: %s\n", battery_level, is_charging ? "yes" : "no");
+  // Serial.printf("battery: %d%%, charging: %s\n", battery_level, is_charging ? "yes" : "no");
 }
 
 void startMessage(const char *name, uint16_t color, float pitchHz) {
@@ -110,10 +126,63 @@ void updateMessage() {
   // Message active. Update timer bar
   int width = (int) ((uint32_t) BAR_W * (MESSAGE_TIMER_MS - elapsed) / MESSAGE_TIMER_MS);
   if (width < bar_shown) {
-    Serial.printf("width: %d, %d\n", width, bar_shown);
     M5.Display.fillRect(BAR_X + width, BAR_Y, bar_shown - width, BAR_H, TFT_BLACK);
     bar_shown = width;
   }
+}
+
+// Table methods
+// Left edge of column c (0 = sensor, 1 = x, 2 = y, 3 = z, 4 = right edge of table)
+int colLeft(int c) {
+  return (c == 0) ? TABLE_X : TABLE_X + COL0_W + (c - 1) * COL_W;
+}
+int colWidth(int c) {
+  return (c == 0) ? COL0_W : COL_W;
+}
+
+void drawCell(int row, int col, const char *text, uint16_t color) {
+  int x0 = colLeft(col);
+  int y0 = TABLE_Y + row * ROW_H;
+  int w  = colWidth(col);
+  M5.Display.fillRect(x0 + 1, y0 + 1, w - 1, ROW_H - 1, TFT_BLACK);
+  M5.Display.setTextSize(2);
+  M5.Display.setTextColor(color, TFT_BLACK);
+  if (col == 0) {
+    M5.Display.setTextDatum(middle_left);
+    M5.Display.drawString(text, x0 + 6, y0 + ROW_H / 2);
+  } else {
+    M5.Display.setTextDatum(middle_right);
+    M5.Display.drawString(text, x0 + w - 6, y0 + ROW_H / 2);
+  }
+}
+
+void drawTableGrid() {
+  int tableW = COL0_W + 3 * COL_W;
+  int tableH = ROWS * ROW_H;
+
+  for (int r = 0; r <= ROWS; r++) {
+    M5.Display.drawFastHLine(TABLE_X, TABLE_Y + r * ROW_H, tableW, TFT_DARKGREY);
+  }
+  for (int c = 0; c <= 4; c++) {
+    M5.Display.drawFastVLine(colLeft(c), TABLE_Y, tableH, TFT_DARKGREY);
+  }
+
+  drawCell(0, 0, "sensor", TFT_WHITE);
+  drawCell(0, 1, "x", AXIS_COLOR[0]);
+  drawCell(0, 2, "y", AXIS_COLOR[1]);
+  drawCell(0, 3, "z", AXIS_COLOR[2]);
+  drawCell(1, 0, "gyro", TFT_WHITE);
+  drawCell(2, 0, "acc",  TFT_WHITE);
+
+  M5.Display.setTextSize(1);
+  M5.Display.setTextDatum(top_left);
+  M5.Display.setTextColor(TFT_DARKGREY, TFT_BLACK);
+  M5.Display.drawString("gyro in degrees/second   acc in g (1 g = gravity)",
+                        TABLE_X, TABLE_Y + tableH + 8);
+
+  M5.Display.setTextSize(2);
+  M5.Display.setTextDatum(middle_center);
+  M5.Display.drawString("Press A, B or C", W / 2, 210);
 }
 
 void setup() {
@@ -126,6 +195,7 @@ void setup() {
   M5.Speaker.setVolume(SOUND_LOW);
   M5.Display.fillScreen(TFT_BLACK);
   drawHeader(BASE_MESSAGE, BASE_COLOR);
+  drawFooter();
   showBattery();
 
   if (!M5.Imu.isEnabled()) {
@@ -133,10 +203,10 @@ void setup() {
     M5.Speaker.tone(5000, 240);
     while (true) delay(100);
   }
+
+  drawTableGrid();
   Serial.println("event: Started");
 }
-
-
 
 void loop() {
   M5.update();
