@@ -12,21 +12,34 @@
 #include <M5Unified.h>
 
 // Rate constants
-const uint32_t BAUD_RATE = 115200;
+const uint32_t BAUD_RATE          = 115200;
 const uint32_t BATTERY_REFRESH_MS = 5000;
+const uint32_t MESSAGE_TIMER_MS   = 3000;
 
 // Sound constants
-const int SOUND_MUTE = 0;
-const int SOUND_LOW = 64;
-const int SOUND_MED = 128;
-const int SOUND_HIGH = 196;
+const int SOUND_MUTE  = 0;
+const int SOUND_LOW   = 64;
+const int SOUND_MED   = 128;
+const int SOUND_HIGH  = 196;
 
 // Layout
-const int W = 320;
-const int HEADER_H = 28;
+const int W         = 320;
+const int HEADER_H  = 28;
+
+// For timer bar
+const int BAR_X = 7;
+const int BAR_Y = 33;
+const int BAR_W = 306;
+const int BAR_H = 6;
+
+const char    *BASE_MESSAGE = "BALA2: Button & IMU";
+const uint16_t BASE_COLOR   = TFT_YELLOW;
 
 // Initialization
-uint32_t lastBattery = 0;
+uint32_t last_battery    = 0;
+bool     message_active  = false;
+uint32_t message_start   = 0;         // millis() when the message appeared
+int      bar_shown       = 0;         // bar pixels currently on screen
 
 void drawHeader(const char *text, uint16_t color) {
   M5.Display.fillRect(0, 0, W, HEADER_H, TFT_BLACK);
@@ -55,6 +68,52 @@ void showBattery() {
   Serial.printf("battery: %d%%, charging: %s\n", battery_level, is_charging ? "yes" : "no");
 }
 
+void startMessage(const char *name, uint16_t color, float pitchHz) {
+  char msg[32];
+  snprintf(msg, sizeof(msg), "Button %s pressed", name);
+  drawHeader(msg, color);
+
+  // Initialize the count down bar
+  M5.Display.drawRect(BAR_X - 1, BAR_Y - 1, BAR_W + 2, BAR_H + 2, TFT_DARKGREY);
+  M5.Display.fillRect(BAR_X, BAR_Y, BAR_W, BAR_H, color);
+
+  // Update state
+  message_active = true;
+  message_start  = millis();
+  bar_shown = BAR_W;
+  
+  // Audio feedback
+  M5.Speaker.tone(pitchHz, 120);
+
+  Serial.printf("event: button %s pressed\n", name);
+}
+
+void updateMessage() {
+  // Displaying header text
+  if (!message_active) return;
+
+  uint32_t elapsed = millis() - message_start;
+
+  // Reset to default text
+  if (elapsed > MESSAGE_TIMER_MS) {
+    M5.Display.fillRect(BAR_X - 1, BAR_Y - 1, BAR_W + 2, BAR_H + 2, TFT_BLACK);
+    drawHeader(BASE_MESSAGE, BASE_COLOR);
+
+    message_active = false;
+    bar_shown = 0;
+    Serial.println("event: button message cleared");
+    return;
+  }
+
+  // Message active. Update timer bar
+  int width = (int) ((uint32_t) BAR_W * (MESSAGE_TIMER_MS - elapsed) / MESSAGE_TIMER_MS);
+  if (width < bar_shown) {
+    Serial.printf("width: %d, %d\n", width, bar_shown);
+    M5.Display.fillRect(BAR_X + width, BAR_Y, bar_shown - width, BAR_H, TFT_BLACK);
+    bar_shown = width;
+  }
+}
+
 void setup() {
   auto cfg = M5.config();
   // To disable IMU
@@ -64,11 +123,12 @@ void setup() {
 
   M5.Speaker.setVolume(SOUND_LOW);
   M5.Display.fillScreen(TFT_BLACK);
-  drawHeader("BALA2: Button & IMU", TFT_YELLOW);
+  drawHeader(BASE_MESSAGE, BASE_COLOR);
   showBattery();
 
   if (!M5.Imu.isEnabled()) {
     drawHeader("IMU Disabled", TFT_RED);
+    M5.Speaker.tone(5000, 240);
     while (true) delay(100);
   }
   Serial.println("event: Started");
@@ -77,8 +137,14 @@ void setup() {
 void loop() {
   M5.update();
 
-  if (millis() - lastBattery >= BATTERY_REFRESH_MS) {
-    lastBattery = millis();
+  // Button press listeners
+  if (M5.BtnA.wasPressed()) startMessage("A", TFT_RED,   1000);
+  if (M5.BtnB.wasPressed()) startMessage("B", TFT_GREEN, 1500);
+  if (M5.BtnC.wasPressed()) startMessage("C", TFT_CYAN,  2000);
+  updateMessage();
+
+  if (millis() - last_battery >= BATTERY_REFRESH_MS) {
+    last_battery = millis();
     showBattery();
   }
 }
