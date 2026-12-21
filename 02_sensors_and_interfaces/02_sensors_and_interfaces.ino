@@ -88,6 +88,7 @@ void startMessage(const char *name, uint16_t color, float pitchHz) {
   Serial.printf("event: button %s pressed\n", name);
 }
 
+// To reset message and update countdown bar
 void updateMessage() {
   // Displaying header text
   if (!message_active) return;
@@ -98,6 +99,7 @@ void updateMessage() {
   if (elapsed > MESSAGE_TIMER_MS) {
     M5.Display.fillRect(BAR_X - 1, BAR_Y - 1, BAR_W + 2, BAR_H + 2, TFT_BLACK);
     drawHeader(BASE_MESSAGE, BASE_COLOR);
+    showBattery();
 
     message_active = false;
     bar_shown = 0;
@@ -134,6 +136,8 @@ void setup() {
   Serial.println("event: Started");
 }
 
+
+
 void loop() {
   M5.update();
 
@@ -143,7 +147,7 @@ void loop() {
   if (M5.BtnC.wasPressed()) startMessage("C", TFT_CYAN,  2000);
   updateMessage();
 
-  if (millis() - last_battery >= BATTERY_REFRESH_MS) {
+  if (millis() - last_battery >= BATTERY_REFRESH_MS & !message_active) {
     last_battery = millis();
     showBattery();
   }
