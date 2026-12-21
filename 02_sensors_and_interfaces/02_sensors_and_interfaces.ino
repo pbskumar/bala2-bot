@@ -143,12 +143,12 @@ int colWidth(int c) {
   return (c == 0) ? COL0_W : COL_W;
 }
 
-void drawCell(int row, int col, const char *text, uint16_t color) {
+void drawCell(int row, int col, const char *text, uint16_t color, float size) {
   int x0 = colLeft(col);
   int y0 = TABLE_Y + row * ROW_H;
   int w  = colWidth(col);
   M5.Display.fillRect(x0 + 1, y0 + 1, w - 1, ROW_H - 1, TFT_BLACK);
-  M5.Display.setTextSize(2);
+  M5.Display.setTextSize(size);
   M5.Display.setTextColor(color, TFT_BLACK);
   if (col == 0) {
     M5.Display.setTextDatum(middle_left);
@@ -170,12 +170,12 @@ void drawTableGrid() {
     M5.Display.drawFastVLine(colLeft(c), TABLE_Y, tableH, TFT_DARKGREY);
   }
 
-  drawCell(0, 0, "sensor", TFT_WHITE);
-  drawCell(0, 1, "x", AXIS_COLOR[0]);
-  drawCell(0, 2, "y", AXIS_COLOR[1]);
-  drawCell(0, 3, "z", AXIS_COLOR[2]);
-  drawCell(1, 0, "gyro", TFT_WHITE);
-  drawCell(2, 0, "acc",  TFT_WHITE);
+  drawCell(0, 0, "sensor", TFT_WHITE, 2);
+  drawCell(0, 1, "x", AXIS_COLOR[0], 2);
+  drawCell(0, 2, "y", AXIS_COLOR[1], 2);
+  drawCell(0, 3, "z", AXIS_COLOR[2], 2);
+  drawCell(1, 0, "gyro", TFT_WHITE, 2);
+  drawCell(2, 0, "acc",  TFT_WHITE, 2);
 
   M5.Display.setTextSize(1);
   M5.Display.setTextDatum(top_left);
@@ -195,10 +195,10 @@ void updateTable() {
 
   char buf[12];
   for (int i = 0; i < 3; i++) {
-    snprintf(buf, sizeof(buf), "%+.2f", gyro[i]);    // e.g. "+1.34"
-    drawCell(1, i + 1, buf, AXIS_COLOR[i]);
+    snprintf(buf, sizeof(buf), "%+.1f", gyro[i]);    // e.g. "+1.34"
+    drawCell(1, i + 1, buf, AXIS_COLOR[i], 1.6);
     snprintf(buf, sizeof(buf), "%+.2f", acc[i]);    // e.g. "+1.34"
-    drawCell(2, i + 1, buf, AXIS_COLOR[i]);
+    drawCell(2, i + 1, buf, AXIS_COLOR[i], 1.6);
   }
 }
 
