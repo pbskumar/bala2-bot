@@ -14,6 +14,7 @@
 // Rate constants
 const uint32_t BAUD_RATE          = 115200;
 const uint32_t BATTERY_REFRESH_MS = 5000;
+const uint32_t TABLE_REFRESH_MS   = 100;
 const uint32_t MESSAGE_TIMER_MS   = 3000;
 
 // Sound constants
@@ -44,7 +45,9 @@ const char    *BASE_MESSAGE = "BALA2: Button & IMU";
 const uint16_t BASE_COLOR   = TFT_YELLOW;
 
 // Initialization
-uint32_t last_battery    = 0;
+uint32_t last_battery_refresh   = 0;
+uint32_t last_table_refresh     = 0;
+
 bool     message_active  = false;
 uint32_t message_start   = 0;         // millis() when the message appeared
 int      bar_shown       = 0;         // bar pixels currently on screen
@@ -180,9 +183,23 @@ void drawTableGrid() {
   M5.Display.drawString("gyro in degrees/second   acc in g (1 g = gravity)",
                         TABLE_X, TABLE_Y + tableH + 8);
 
-  M5.Display.setTextSize(2);
+  M5.Display.setTextSize(1.5);
   M5.Display.setTextDatum(middle_center);
   M5.Display.drawString("Press A, B or C", W / 2, 210);
+}
+
+void updateTable() {
+  float gyro[3], acc[3];
+  M5.Imu.getGyro(&gyro[0], &gyro[1], &gyro[2]);   // unit: degrees per second
+  M5.Imu.getAccel(&acc[0], &acc[1], &acc[2]);     // unit: g
+
+  char buf[12];
+  for (int i = 0; i < 3; i++) {
+    snprintf(buf, sizeof(buf), "%+.2f", gyro[i]);    // e.g. "+1.34"
+    drawCell(1, i + 1, buf, AXIS_COLOR[i]);
+    snprintf(buf, sizeof(buf), "%+.2f", acc[i]);    // e.g. "+1.34"
+    drawCell(2, i + 1, buf, AXIS_COLOR[i]);
+  }
 }
 
 void setup() {
@@ -217,8 +234,12 @@ void loop() {
   if (M5.BtnC.wasPressed()) startMessage("C", TFT_CYAN,  2000);
   updateMessage();
 
-  if (millis() - last_battery >= BATTERY_REFRESH_MS & !message_active) {
-    last_battery = millis();
+  if (millis() - last_table_refresh >= TABLE_REFRESH_MS) {
+    last_table_refresh = millis();
+    updateTable();
+  }
+  if (millis() - last_battery_refresh >= BATTERY_REFRESH_MS & !message_active) {
+    last_battery_refresh = millis();
     showBattery();
   }
 }
