@@ -43,6 +43,11 @@ Lessons learnt:
 
 > A __sketch__ is a program in Arduino world.
 
+### 02: Interfaces and Sensors
+In the second project, I've:
+1. Read Gyroscope and Accelerometer off of the sensor
+2. Change screen based on the button clicked
+3. Display IMU data table with latest reading in one screen and timeseries plot in another
 
 ## References
 * https://docs.m5stack.com/en/app/Bala2-Fire
