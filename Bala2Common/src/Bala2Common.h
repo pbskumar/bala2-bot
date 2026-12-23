@@ -4,3 +4,5 @@
 #include "Screen.h"
 #include "StatusBar.h"
 #include "TableScreen.h"
+#include "GaugeScreen.h"
+#include "ComplementaryFilter.h"
