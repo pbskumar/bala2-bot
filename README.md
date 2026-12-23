@@ -49,6 +49,19 @@ In the second project, I've:
 2. Change screen based on the button clicked
 3. Display IMU data table with latest reading in one screen and timeseries plot in another
 
+#### Setup for `Interfaces and Sensors`
+I see use for some classes across multiple future sketches. So, I've setup a common library to reuse some code. Here are the instructions for Mac/Linux.
+
+```
+mkdir -p ~/Documents/Arduino/libraries
+cd <project-dir>
+ln -s ${PWD}/Bala2Common ~/Documents/Arduino/libraries/Bala2Common
+ls -l ~/Documents/Arduino/libraries   # should show: Bala2Common -> <path-to-project>/Bala2Common
+
+```
+
+
+
 ## References
 * https://docs.m5stack.com/en/app/Bala2-Fire
 * https://docs.m5stack.com/en/core/Fire

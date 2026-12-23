@@ -1,10 +1,5 @@
 #include <M5Unified.h>
-
-#include "Screen.h"
-#include "StatusBar.h"
-#include "HomeScreen.h"
-#include "TableScreen.h"
-#include "ChartScreen.h"
+#include <Bala2Common.h>
 
 const uint32_t  SAMPLE_MS     = 20;
 const int       ALERT_PERIOD  = 60;
