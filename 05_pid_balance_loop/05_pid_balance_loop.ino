@@ -187,7 +187,7 @@ void setup() {
   // Some defaults to start the PID controller
   est.filter.alpha = 0.98f;
   pid.kp = 24;
-  pid.ki = 0;
+  pid.ki = 2;
   pid.kd = 0.45f;
 }
 

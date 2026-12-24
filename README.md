@@ -85,6 +85,20 @@ If you let the bot rest for 30s, you'll see a lot of drift in the gyro which can
 ### 04: Motor Control
 In this sketch, the goal is to control the motors and get the actuator code ready before we embark on PID control loop to attempt self-balance.
 
+### 05: PID (Proportional-Integral-Derivative) controller
+PID is a classic feedback controller for reaching a target. In each loop, it computes the `error` (target - current) and combines three terms:
+* P - Proportional (Present): pushes in the proportion to the error. The bigger the error, bigger the push. By itself, P overshoots and oscillates around an offset.
+* I - Integral (Past): adds up error over time. 
+* D - Derivative: reacts to how fast the error is changing and opposes it like a damper. D controls and dampens the oscillations created by P.
+
+```
+output = kp·e  +  ki·∫e dt  +  kd·de/dt  
+```
+
+In this setup, unfortunately, I couldn't balance the bot. It is running off and falling flat. While I tried to control with a webpage it became difficult to come up with a good combination.
+
+The next and the most logical step is to simulate in MuJoCo and find a good set of gains for the controller.
+
 
 ## References
 * https://docs.m5stack.com/en/app/Bala2-Fire
