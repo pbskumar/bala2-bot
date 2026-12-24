@@ -60,6 +60,30 @@ ls -l ~/Documents/Arduino/libraries   # should show: Bala2Common -> <path-to-pro
 
 ```
 
+### 03: Complementary Filter
+Pitch the tilt angle with reference to the vertical axis. As Gyro measures the angular velocity, we can keep track of the changes and itegrate over time to estimate the current angle. However, Gyro has noise and we cannot just rely on it. In the short term, Gyro has the right estimate of current pitch. However, as time passes, the error accumulates and creates a staggering drift. 
+
+Accelerometer on the other hand is noisy in the short term but oscilates around a stable base. Fusing the values together, also called Sensor Fusion, helps us get a good estimate of current pitch and stop Gyro drift or accelerometer noise impact us.
+
+Kalman filter is a common approximation algorithm used in position estimate. But, for pitch detection, complementary filter seems to a good job as long as there isn't a constant acceleration for an extended period.
+
+Complementary filter at it's heart is a system with a Low pass filter to negate the noise of Accelerometers and a High Pass Filter to negate the bias from Gyro. 
+
+Block:
+$$
+\theta_{k} = \alpha\,(\theta_{k-1} + \omega\,dt) + (1-\alpha)\,\theta_{acc}
+
+where \theta_{k} is the estimate pitch at step `k`, \omega is the angular speed, and \alpha is the blend weight.
+$$
+
+To experiment and understand the impact of `alpha`, I've added a built in web page to control `alpha` and view the pitch on a chart. Or, use button A, C to adjust `alpha` up or down. Use button `B` to recalibrate if the estimated pitch drifts off at `alpha` = 1.
+
+The screen displays fused estimate on the left bottom, and estimated pitch with gyro alone and accelerometer alone on the right.
+
+If you let the bot rest for 30s, you'll see a lot of drift in the gyro which can reach wild values. `0.98` seems to be a good starting point where I didn't observe much drift for over 10 mins. Didn't have the patience to monitor for longer. 
+
+### 04: Motor Control
+In this sketch, the goal is to control the motors and get the actuator code ready before we embark on PID control loop to attempt self-balance.
 
 
 ## References
