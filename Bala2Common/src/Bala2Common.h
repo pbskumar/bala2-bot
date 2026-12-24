@@ -6,4 +6,5 @@
 #include "TableScreen.h"
 #include "GaugeScreen.h"
 #include "ComplementaryFilter.h"
+#include "PitchEstimator.h"
 #include "Motors.h"
