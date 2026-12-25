@@ -27,10 +27,10 @@ const PitchAxes AXES = {
   /*gyroAxis*/ 0,
   /*gyroSign*/ 1.0f
 };
-const uint32_t SAMPLE_US = 10000;  // 100 Hz control loop in micro seconds
+const uint32_t SAMPLE_US = 5000;  // 100 Hz control loop in micro seconds
 const uint32_t SCREEN_MS = 200;    // redraw the numbers 5x a second
 const float DRIVE_SIGN = -1.0f;    // leaning forward must drive forward; flip if it's backwards
-const float ARM_WINDOW = 45.0f;  // Start only when within this many degrees of the target
+const float ARM_WINDOW = 10.0f;  // Start only when within this many degrees of the target
 
 // state
 PitchEstimator est(AXES);
@@ -85,7 +85,7 @@ public:
 BalancePanel panel;
 TuneServer tuner(panel);
 StatusBar statusBar;
-GaugeScreen gauge("Pitch", "pitch, degrees", 30.0f);
+BigNumberScreen screen("Pitch", "pitch, degrees");
 
 // status bar
 void showTitle() {
@@ -163,9 +163,8 @@ void setup() {
   where = tuner.apMode() ? tuner.address() : String("bala2.local");
   showTitle();
 
-  gauge.begin();
-  clearContent();
-  gauge.enter();
+  screen.begin();
+  screen.enter();
 
   pid.outLimit = 1023;  // motor range
   pid.iLimit = 300;
@@ -185,10 +184,10 @@ void setup() {
   }
 
   // Some defaults to start the PID controller
-  est.filter.alpha = 0.98f;
-  pid.kp = 24;
-  pid.ki = 2;
-  pid.kd = 0.45f;
+  est.filter.alpha = 0.993f;
+  pid.kp = 77;
+  pid.ki = 0;
+  pid.kd = 0.65f;
 }
 
 void loop() {
@@ -258,11 +257,14 @@ void loop() {
       pid.dTerm / 20
     };
     tuner.push(now, row);
-    gauge.setValue(pitch);
+    screen.setValue(pitch);
 
     if (now - lastSerial >= 500) {
       lastSerial = now;
       Serial.printf("pitch:%.2f,target:%.2f,drive:%.0f\n", pitch, target, drive);
     }
   }
+
+  screen.setColor(running ? TFT_GREEN : TFT_WHITE);
+  screen.refresh(sample, now);
 }

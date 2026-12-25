@@ -5,6 +5,7 @@
 #include "StatusBar.h"
 #include "TableScreen.h"
 #include "GaugeScreen.h"
+#include "BigNumberScreen.h"
 #include "ComplementaryFilter.h"
 #include "PitchEstimator.h"
 #include "Motors.h"
