@@ -97,6 +97,10 @@ output = kp·e  +  ki·∫e dt  +  kd·de/dt
 
 In this setup, unfortunately, I couldn't balance the bot. It is running off and falling flat. While I tried to control with a webpage it became difficult to come up with a good combination.
 
+Update (12/25): I was testing on smooth hardwood floor on my table. But, the moment I place it on a carpet, the bot is stable and is able to recover from upto 6-8 degrees of pitch nudge. After a point, it may not stabilize, but tries to stabilies itself and has speed control on a carpet. Using the web page to see the error over time did help in identifying (or rather guessing) Kp and Kd. Ki seemed nearly useless.
+
+Additionally, I tried adding a speed control PID loop. But, it seemed like I might have implemented it incorrectly. Will retry implementation
+
 The next and the most logical step is to simulate in MuJoCo and find a good set of gains for the controller.
 
 
